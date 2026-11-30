@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import type { Drill } from "@/domain/drill/types";
-import { isPick } from "@/domain/drill/guards";
 import { Button } from "@/components/ui/Button";
 import { StepMarker } from "@/components/wall/StepMarker";
-import { StepStage } from "./StepStage";
+import { StepView } from "./StepView";
 import { usePrefersReducedMotion } from "./hooks";
 
 type Props = { drill: Drill; playClip: (id: string) => void; stopAudio: () => void; onDone: () => void };
@@ -19,7 +18,7 @@ export function WatchPlayer({ drill, playClip, stopAudio, onDone }: Props) {
   const [slow, setSlow] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  const steps = drill.steps.filter(isPick);
+  const steps = drill.steps;
   const total = steps.length;
   const step = steps[index];
   const auto = playing && !reduced;
@@ -53,11 +52,10 @@ export function WatchPlayer({ drill, playClip, stopAudio, onDone }: Props) {
     );
   }
 
-  const ids = step.options.map((o) => o.id);
   return (
     <>
       <div className="mt-5"><StepMarker current={index + 1} total={total} /></div>
-      <StepStage drill={drill} step={step} visibleIds={ids} wrongIds={[]} showCorrect={revealed} locked onSpeak={() => playClip(`${step.id}-prompt`)} />
+      <StepView drill={drill} step={step} mode="watch" wrong={[]} wrongItems={[]} reveal={revealed} right={false} watch onSpeak={() => playClip(`${step.id}-prompt`)} />
       {revealed && <p className="mt-4 text-2xl" aria-live="polite">{step.praise}</p>}
 
       <div className="mt-5 grid grid-cols-3 gap-3" role="group" aria-label="Watch controls">

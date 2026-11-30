@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import Link from "next/link";
 import type { Drill } from "@/domain/drill/types";
-import { isPick } from "@/domain/drill/guards";
-import { initialState, reduce, shouldReveal, visibleOptionIds } from "@/domain/runner/machine";
+import { initialState, reduce, shouldReveal } from "@/domain/runner/machine";
 import type { Action, RunnerState } from "@/domain/runner/machine";
 import { scoreAttempt } from "@/domain/scoring/bands";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -12,7 +11,7 @@ import { PlantScene } from "@/components/wall/PlantScene";
 import { StepMarker } from "@/components/wall/StepMarker";
 import { ModeSheet, modeLabel } from "./ModeSheet";
 import { ResultPoster } from "./ResultPoster";
-import { StepStage } from "./StepStage";
+import { StepView } from "./StepView";
 import { WatchPlayer } from "./WatchPlayer";
 import { loadSaved, saveResult, useAudio } from "./hooks";
 import type { Saved } from "./hooks";
@@ -116,13 +115,8 @@ export function ExerciseRunner({ drill }: { drill: Drill }) {
   }
 
   if (!step) return null;
-  if (!isPick(step)) {
-    // Sort and order activities get their screens in Zip 4.
-    return <p className="mx-auto max-w-md pt-6 text-2xl">This kind of activity arrives in the next update.</p>;
-  }
-  const visibleIds = visibleOptionIds(step, state.mode);
   const right = state.feedback === "right";
-  const showCorrect = right || shouldReveal(state.mode, state.wrong.length);
+  const reveal = shouldReveal(state.mode, state.wrong.length);
 
   return (
     <div className="mx-auto max-w-md pb-4 pt-6">
@@ -131,19 +125,20 @@ export function ExerciseRunner({ drill }: { drill: Drill }) {
       </div>
       <div className="mt-5"><StepMarker current={state.stepIndex + 1} total={drill.steps.length} /></div>
 
-      <StepStage
+      <StepView
         drill={drill}
         step={step}
-        visibleIds={visibleIds}
-        wrongIds={state.wrong}
-        showCorrect={showCorrect}
-        locked={right}
-        onPick={(id) => dispatch({ type: "tap", optionId: id })}
+        mode={state.mode}
+        wrong={state.wrong}
+        wrongItems={state.wrongItems}
+        reveal={reveal}
+        right={right}
+        onAnswer={(answer) => dispatch(answer.kind === "pick" ? { type: "tap", optionId: answer.optionId } : { type: "submit", answer })}
         onSpeak={() => play(`${step.id}-prompt`)}
       />
 
       <div aria-live="polite" className="mt-4 min-h-16 text-2xl">
-        {right ? step.praise : state.feedback === "wrong" ? "Not that one. Try again." : ""}
+        {right ? step.praise : state.feedback === "wrong" ? (step.kind === "sort" || step.kind === "order" ? "Not quite. The wrong ones went back. Try again." : "Not that one. Try again.") : ""}
       </div>
 
       {right && (

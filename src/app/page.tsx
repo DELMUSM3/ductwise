@@ -1,7 +1,13 @@
 import { GRADE1_ENV } from "@/domain/curriculum/grade1-environmental-activities";
 import { WallCard } from "@/components/wall/WallCard";
+import { DRILLS } from "@/domain/drill";
 
-const SAMPLE_HREF: Record<string, string> = { Plants: "/samples/plants" };
+/** A card links to its drill once that drill exists. */
+const drillHref = (code: string) => {
+  const d = DRILLS.find((x) => x.subStrandCode === code);
+  return d ? `/samples/${d.slug}` : undefined;
+};
+
 
 export default function HomePage() {
   const pilot = GRADE1_ENV.filter((s) => s.pilot);
@@ -15,7 +21,7 @@ export default function HomePage() {
 
       <section aria-label="Sub-strands to practise" className="grid grid-cols-2 gap-4 py-8 sm:gap-6 lg:grid-cols-4">
         {pilot.map((s, i) => (
-          <WallCard key={s.code} name={s.name} lessons={s.lessons} href={SAMPLE_HREF[s.name]} tilt={i % 2 === 0 ? "left" : "right"} />
+          <WallCard key={s.code} name={s.name} lessons={s.lessons} href={drillHref(s.code)} tilt={i % 2 === 0 ? "left" : "right"} />
         ))}
       </section>
 

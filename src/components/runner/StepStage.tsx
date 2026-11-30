@@ -2,6 +2,7 @@
 
 import type { Drill, PickStep } from "@/domain/drill/types";
 import { OptionIcon } from "@/components/wall/OptionIcon";
+import { PictureIcon, hasPicture } from "@/components/wall/PictureIcon";
 import { PlantScene } from "@/components/wall/PlantScene";
 import { SpeakButton } from "@/components/wall/SpeakButton";
 import { cn } from "@/lib/cn";
@@ -60,7 +61,7 @@ export function StepStage({ step, visibleIds, wrongIds, showCorrect, locked, onP
                     isWrong && "opacity-30",
                   )}
                 >
-                  {o.icon && <OptionIcon name={o.icon} />}
+                  {o.icon ? <OptionIcon name={o.icon} /> : hasPicture(o.id) ? <PictureIcon id={o.id} /> : null}
                   <span>{o.label}</span>
                 </button>
               );

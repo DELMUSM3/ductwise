@@ -1,13 +1,17 @@
 import type { Drill, Mode } from "../drill/types.ts";
 import { isPick } from "../drill/guards.ts";
 import type { PickStep } from "../schema/drill.ts";
+import { checkAnswer } from "../check/core.ts";
+import type { Answer } from "../check/core.ts";
 
 export type RunnerState = {
   phase: "intro" | "playing" | "done";
   mode: Mode;
   stepIndex: number;
-  /** Option ids already tried wrongly on this step. */
+  /** Option ids already tried wrongly on this step. Sort and order checks add one marker per wrong check. */
   wrong: string[];
+  /** Items that were in the wrong place at the last wrong sort or order check. */
+  wrongItems: string[];
   /** One entry per finished step: was it right on the first tap. */
   firstTry: boolean[];
   feedback: "none" | "wrong" | "right";
@@ -17,11 +21,12 @@ export type Action =
   | { type: "setMode"; mode: Mode }
   | { type: "start"; mode: Mode }
   | { type: "tap"; optionId: string }
+  | { type: "submit"; answer: Answer }
   | { type: "next" }
   | { type: "reset" };
 
 export function initialState(mode: Mode = "guided"): RunnerState {
-  return { phase: "intro", mode, stepIndex: 0, wrong: [], firstTry: [], feedback: "none" };
+  return { phase: "intro", mode, stepIndex: 0, wrong: [], wrongItems: [], firstTry: [], feedback: "none" };
 }
 
 // LOCAL ONLY (Zip 2): the answer key is in the browser because nothing is scored here.
@@ -44,12 +49,25 @@ export function reduce(drill: Drill, state: RunnerState, action: Action): Runner
       }
       return { ...state, wrong: [...state.wrong, action.optionId], feedback: "wrong" };
     }
+    case "submit": {
+      if (state.phase !== "playing" || state.feedback === "right") return state;
+      const step = drill.steps[state.stepIndex];
+      if (!step || isPick(step) || action.answer.kind === "pick") return state;
+      let result;
+      try {
+        result = checkAnswer(step, action.answer);
+      } catch {
+        return state; // an answer that does not fit the step is ignored, never counted as wrong
+      }
+      if (result.correct) return { ...state, feedback: "right", wrongItems: [] };
+      return { ...state, wrong: [...state.wrong, `check${state.wrong.length + 1}`], wrongItems: result.wrongItemIds, feedback: "wrong" };
+    }
     case "next": {
       if (state.phase !== "playing" || state.feedback !== "right") return state;
       const firstTry = [...state.firstTry, state.wrong.length === 0];
       const last = state.stepIndex >= drill.steps.length - 1;
-      if (last) return { ...state, firstTry, phase: "done", feedback: "none", wrong: [] };
-      return { ...state, firstTry, stepIndex: state.stepIndex + 1, wrong: [], feedback: "none" };
+      if (last) return { ...state, firstTry, phase: "done", feedback: "none", wrong: [], wrongItems: [] };
+      return { ...state, firstTry, stepIndex: state.stepIndex + 1, wrong: [], wrongItems: [], feedback: "none" };
     }
   }
 }

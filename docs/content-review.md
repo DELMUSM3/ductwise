@@ -19,3 +19,6 @@ All four drills are marked `draft`. Please check each against the official KICD 
 ## Known limits
 - Practical and hands-on outcomes (drawing, modelling, planting) are not measured. DuctWise checks recognising, sorting, matching and ordering only.
 - Sort and order activities have no screen yet. They arrive in Zip 4.
+
+## Pictures (added in Zip 4)
+Please check each answer picture is recognisable to a six-year-old and right for your area: river, table, stone, rain, drinking, borehole, washing, cooking, mango, banana, orange, cabbage, sukuma wiki, carrot, toothbrush, comb, cup, wet, soap, rinse, dry. Tell me which to redraw.
