@@ -1,4 +1,6 @@
-import type { Drill, Mode, Step } from "../drill/types.ts";
+import type { Drill, Mode } from "../drill/types.ts";
+import { isPick } from "../drill/guards.ts";
+import type { PickStep } from "../schema/drill.ts";
 
 export type RunnerState = {
   phase: "intro" | "playing" | "done";
@@ -35,7 +37,7 @@ export function reduce(drill: Drill, state: RunnerState, action: Action): Runner
     case "tap": {
       if (state.phase !== "playing" || state.feedback === "right") return state;
       const step = drill.steps[state.stepIndex];
-      if (!step || !step.options.some((o) => o.id === action.optionId)) return state;
+      if (!step || !isPick(step) || !step.options.some((o) => o.id === action.optionId)) return state;
       if (state.wrong.includes(action.optionId)) return state;
       if (action.optionId === step.correctId) {
         return { ...state, feedback: "right" };
@@ -53,7 +55,7 @@ export function reduce(drill: Drill, state: RunnerState, action: Action): Runner
 }
 
 /** Hint mode keeps the right answer and one wrong one. Other modes show everything. */
-export function visibleOptionIds(step: Step, mode: Mode): string[] {
+export function visibleOptionIds(step: PickStep, mode: Mode): string[] {
   if (mode !== "hint") return step.options.map((o) => o.id);
   const firstWrong = step.options.find((o) => o.id !== step.correctId);
   return step.options.filter((o) => o.id === step.correctId || o.id === firstWrong?.id).map((o) => o.id);

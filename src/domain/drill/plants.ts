@@ -7,6 +7,7 @@ export const plantsDrill: Drill = {
   title: "Plants",
   subStrandCode: "3.2",
   scene: "plant",
+  status: "draft",
   clipText: {
     intro: "Let us learn about plants.",
     retry: "Not that one. Listen and try again.",

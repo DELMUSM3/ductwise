@@ -1,1 +1,1 @@
-Zip 2: Exercise Runner with four modes, interactive plant scene and result
+Zip 3: Zod drill schema, public/private split, answer checker, three more pilot drills

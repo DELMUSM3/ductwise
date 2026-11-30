@@ -1,6 +1,6 @@
 "use client";
 
-import type { Drill, Step } from "@/domain/drill/types";
+import type { Drill, PickStep } from "@/domain/drill/types";
 import { OptionIcon } from "@/components/wall/OptionIcon";
 import { PlantScene } from "@/components/wall/PlantScene";
 import { SpeakButton } from "@/components/wall/SpeakButton";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 type Props = {
   drill: Drill;
-  step: Step;
+  step: PickStep;
   visibleIds: string[];
   wrongIds: string[];
   /** Ring or tick the right answer (help, after a right tap, or Watch). */

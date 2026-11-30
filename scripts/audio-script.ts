@@ -1,7 +1,7 @@
 // Writes docs/audio-script.md: every clip to record, its file name and the words to say.
 // Run: node --experimental-strip-types scripts/audio-script.ts
 import { writeFileSync } from "node:fs";
-import { plantsDrill } from "../src/domain/drill/plants.ts";
+import { DRILLS } from "../src/domain/drill/index.ts";
 import { SHARED_CLIPS, audioSrc } from "../src/domain/drill/types.ts";
 import type { Drill } from "../src/domain/drill/types.ts";
 
@@ -16,17 +16,20 @@ export function clipsFor(d: Drill): { file: string; text: string }[] {
 }
 
 if (process.argv[1]?.endsWith("audio-script.ts")) {
-  const rows = clipsFor(plantsDrill);
-  const md = [
-    `# Audio to record: ${plantsDrill.title}`,
+  const parts: string[] = [
+    "# Audio to record",
     "",
-    "Record each line in a calm, clear, friendly voice at a steady pace, one file per row. Save as MP3 (mono, 64 to 96 kbps) at the path shown, under `public`.",
+    "Record each line in a calm, clear, friendly voice at a steady pace, one file per row. Save as MP3 (mono, 64 to 96 kbps) at the path shown. Files go under `public`.",
     "",
-    "| # | File | Say |",
-    "|---|------|-----|",
-    ...rows.map((r, i) => `| ${i + 1} | \`public${r.file}\` | ${r.text} |`),
-    "",
-  ].join("\n");
-  writeFileSync("docs/audio-script.md", md);
-  console.log(`wrote docs/audio-script.md with ${rows.length} clips`);
+  ];
+  let total = 0;
+  for (const d of DRILLS) {
+    const rows = clipsFor(d);
+    total += rows.length;
+    parts.push(`## ${d.title} (${d.subStrandCode}, ${rows.length} clips)`, "", "| # | File | Say |", "|---|------|-----|");
+    rows.forEach((r, i) => parts.push(`| ${i + 1} | \`public${r.file}\` | ${r.text} |`));
+    parts.push("");
+  }
+  writeFileSync("docs/audio-script.md", parts.join("\n"));
+  console.log(`wrote docs/audio-script.md with ${total} clips`);
 }

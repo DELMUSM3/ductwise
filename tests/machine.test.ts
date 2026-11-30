@@ -4,6 +4,9 @@ import { plantsDrill as drill } from "../src/domain/drill/plants.ts";
 import { reduce, initialState, visibleOptionIds, shouldReveal } from "../src/domain/runner/machine.ts";
 import type { Action, RunnerState } from "../src/domain/runner/machine.ts";
 import { scoreAttempt } from "../src/domain/scoring/bands.ts";
+import { isPick } from "../src/domain/drill/guards.ts";
+
+const pickSteps = drill.steps.filter(isPick);
 
 const run = (s: RunnerState, ...actions: Action[]) => actions.reduce((st, a) => reduce(drill, st, a), s);
 const start = (mode: "own" | "guided" | "hint" = "guided") => run(initialState(), { type: "start", mode });
@@ -55,12 +58,12 @@ test("changing mode restarts at the intro", () => {
 });
 
 test("hint mode shows the right answer plus one wrong option, in original order", () => {
-  for (const step of drill.steps) {
+  for (const step of pickSteps) {
     const ids = visibleOptionIds(step, "hint");
     assert.equal(ids.length, 2);
     assert.ok(ids.includes(step.correctId));
   }
-  assert.equal(visibleOptionIds(drill.steps[0]!, "guided").length, 4);
+  assert.equal(visibleOptionIds(pickSteps[0]!, "guided").length, 4);
 });
 
 test("reveal after two wrong taps, never on my own", () => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Drill } from "@/domain/drill/types";
+import { isPick } from "@/domain/drill/guards";
 import { Button } from "@/components/ui/Button";
 import { StepMarker } from "@/components/wall/StepMarker";
 import { StepStage } from "./StepStage";
@@ -18,8 +19,9 @@ export function WatchPlayer({ drill, playClip, stopAudio, onDone }: Props) {
   const [slow, setSlow] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  const total = drill.steps.length;
-  const step = drill.steps[index];
+  const steps = drill.steps.filter(isPick);
+  const total = steps.length;
+  const step = steps[index];
   const auto = playing && !reduced;
   const factor = slow ? 2 : 1;
 

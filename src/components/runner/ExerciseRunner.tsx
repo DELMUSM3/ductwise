@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import Link from "next/link";
 import type { Drill } from "@/domain/drill/types";
+import { isPick } from "@/domain/drill/guards";
 import { initialState, reduce, shouldReveal, visibleOptionIds } from "@/domain/runner/machine";
 import type { Action, RunnerState } from "@/domain/runner/machine";
 import { scoreAttempt } from "@/domain/scoring/bands";
@@ -79,7 +80,7 @@ export function ExerciseRunner({ drill }: { drill: Drill }) {
     return (
       <div className="mx-auto max-w-md pb-4 pt-6">
         <h1 className="text-[32px] leading-tight">{drill.title}</h1>
-        <div className="mt-4 overflow-hidden rounded-card border-[3px] border-ink"><PlantScene /></div>
+        {drill.scene === "plant" && <div className="mt-4 overflow-hidden rounded-card border-[3px] border-ink"><PlantScene /></div>}
         <div className="mt-4">{modeButton}</div>
         <Button className="mt-4 w-full" onClick={() => { play("intro"); dispatch({ type: "start", mode: state.mode }); }}>
           {state.mode === "watch" ? "Watch" : "Start"}
@@ -115,6 +116,10 @@ export function ExerciseRunner({ drill }: { drill: Drill }) {
   }
 
   if (!step) return null;
+  if (!isPick(step)) {
+    // Sort and order activities get their screens in Zip 4.
+    return <p className="mx-auto max-w-md pt-6 text-2xl">This kind of activity arrives in the next update.</p>;
+  }
   const visibleIds = visibleOptionIds(step, state.mode);
   const right = state.feedback === "right";
   const showCorrect = right || shouldReveal(state.mode, state.wrong.length);
