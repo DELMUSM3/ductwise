@@ -1,0 +1,27 @@
+/* DuctWise tokens. Primitive -> semantic. Teal and orange are fills, never body text. */
+:root {
+  --dw-navy: #01406d; --dw-teal: #01b4ba; --dw-aqua: #f5fefe; --dw-orange: #ff7a0f;
+  --dw-teal-ink: #00767b; --dw-orange-ink: #c25100;
+
+  --color-bg: var(--dw-aqua); --color-surface: #fff; --color-surface-2: #e6f6f7;
+  --color-text: var(--dw-navy); --color-text-2: #2d5f86;
+  --color-line: rgb(1 64 109 / 0.14);
+  --color-primary: var(--dw-navy); --color-on-primary: #fff;
+  --color-fill-a: var(--dw-teal); --color-fill-b: var(--dw-orange);
+  --color-ink-a: var(--dw-teal-ink); --color-ink-b: var(--dw-orange-ink);
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius-control: 14px; --radius-card: 20px;
+  --tap-min: 56px; --tap-picture: 88px;
+  --text-learner: 24px; --text-teacher: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-enter: 220ms;
+}
+:root[data-theme="dark"] {
+  --color-bg: #06202f; --color-surface: #0b3049; --color-surface-2: #0f3d5c;
+  --color-text: #eaf8f8; --color-text-2: #a9d3db;
+  --color-line: rgb(234 248 248 / 0.16);
+  --color-primary: var(--dw-aqua); --color-on-primary: var(--dw-navy);
+  --color-ink-a: #4fd6dd; --color-ink-b: #ffa24d;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-enter: 0ms; } }
