@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-paper: var(--dw-bg);
+  --color-surface: var(--dw-surface);
+  --color-surface2: var(--dw-surface-2);
+  --color-ink: var(--dw-text);
+  --color-ink2: var(--dw-text-2);
+  --color-line: var(--dw-line);
+  --color-primary: var(--dw-primary);
+  --color-on-primary: var(--dw-on-primary);
+  --color-teal: var(--dw-teal);
+  --color-orange: var(--dw-orange);
+  --color-teal-ink: var(--dw-teal-ink);
+  --color-orange-ink: var(--dw-orange-ink);
+  --font-heading: var(--font-work-sans), system-ui, sans-serif;
+  --font-body: var(--font-open-sans), system-ui, sans-serif;
+  --radius-control: var(--dw-radius-control);
+  --radius-card: var(--dw-radius-card);
+}
+
+html { background: var(--dw-bg); color: var(--dw-text); }
+body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; min-height: 100dvh; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; }
+
+:focus-visible { outline: 3px solid var(--dw-teal-ink); outline-offset: 3px; border-radius: 6px; }
+
+/* Page entrance: fade and short rise on main content only. Transform and opacity only. */
+@keyframes dw-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dw-enter { animation: dw-enter var(--dw-dur-enter) var(--dw-ease) both; }
+
+/* Press feedback. Hover colour only on fine pointers. */
+.dw-press { transition: transform var(--dw-dur-fast) var(--dw-ease), background-color var(--dw-dur-fast) var(--dw-ease); }
+.dw-press:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .dw-card-hover:hover { background-color: var(--dw-surface-2); } }

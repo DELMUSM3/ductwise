@@ -1,4 +1,6 @@
-# DuctWise design system (draft, pick a concept to finalise)
+# DuctWise design system
+
+Chosen direction: concept A, Classroom wall (flashcards taped to a wall, thick navy outlines, rising-arrow step marker).
 
 ## Direction (unslop method)
 - **Product.** Spoken, tap-only practice for Grade 1 learners, with a clear result for their teacher.
