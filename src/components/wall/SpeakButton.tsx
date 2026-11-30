@@ -1,9 +1,10 @@
-/** Read-aloud button. In Zip 1 it is a visual placeholder; recorded audio is wired in Zip 2. */
-export function SpeakButton({ label = "Read aloud" }: { label?: string }) {
+/** Read-aloud button. Plays the recorded clip for the current prompt. */
+export function SpeakButton({ label = "Read aloud", onClick }: { label?: string; onClick?: () => void }) {
   return (
     <button
       type="button"
       aria-label={label}
+      onClick={onClick}
       className="dw-press grid size-14 flex-none place-items-center rounded-control border-[3px] border-ink text-ink"
     >
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

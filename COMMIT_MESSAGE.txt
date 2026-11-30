@@ -1,1 +1,1 @@
-Zip 1: Next.js foundation with concept A home, theme switch and Plants preview
+Zip 2: Exercise Runner with four modes, interactive plant scene and result

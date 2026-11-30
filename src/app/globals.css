@@ -34,3 +34,12 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; }
 .dw-press { transition: transform var(--dw-dur-fast) var(--dw-ease), background-color var(--dw-dur-fast) var(--dw-ease); }
 .dw-press:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .dw-card-hover:hover { background-color: var(--dw-surface-2); } }
+
+/* Mode sheet: rises a few pixels and fades in. */
+@keyframes dw-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.dw-sheet[open] { animation: dw-sheet-in var(--dw-dur-enter) var(--dw-ease) both; }
+
+/* Result poster: a single settle, once. */
+@keyframes dw-settle { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+.dw-settle { animation: dw-settle 320ms var(--dw-ease) both; }
+@media (prefers-reduced-motion: reduce) { .dw-sheet[open], .dw-settle, .dw-enter { animation: none; } }
