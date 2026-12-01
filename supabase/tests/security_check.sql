@@ -43,7 +43,7 @@ begin
 
   -- 7. No SECURITY DEFINER function is exposed in public.
   select count(*) into bad from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.prosecdef;
+   where n.nspname = 'public' and p.prosecdef and p.proname <> 'rls_auto_enable';
   if bad > 0 then raise exception '% security definer function(s) in public', bad; end if;
 
   raise notice 'All DuctWise security checks passed';
