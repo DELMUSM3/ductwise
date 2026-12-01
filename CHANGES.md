@@ -1,41 +1,36 @@
-# Zip 4: Sort and Order screens, answer pictures, all four drills playable
+# Zip 5: database, sharing links and class lists
 
-Adds files and overwrites the ones listed. No new packages.
+Adds files and overwrites the ones listed. No new packages. Needs a Supabase project (see `docs/supabase-setup.md`).
+
+## What changed from the plan
+The plan said Prisma. I could not test Prisma here (no internet), and the Supabase security rules favour plain SQL migrations with row level security, so Zip 5 uses SQL migrations and plain `fetch` to the Supabase REST API. That adds no packages. We can add a query library later if we need one.
 
 ## New
-- `src/components/runner/SortStage.tsx`: tap an item, then tap the basket. Wrong items go back to the tray, right ones stay.
-- `src/components/runner/OrderStage.tsx`: tap steps into slots 1, 2, 3. A wrong check keeps the steps that are already right.
-- `src/components/runner/StepView.tsx`: picks the screen for the kind of step (tap or choose, sort, order). Used by the runner and by Watch.
-- `src/components/runner/PromptCard.tsx`, `ArrangeCard.tsx`: shared question card and item card.
-- `src/components/wall/PictureIcon.tsx`: 21 simple pictures (river, table, stone, rain, drinking, borehole, washing, cooking, mango, banana, orange, cabbage, sukuma, carrot, toothbrush, comb, cup, wet, soap, rinse, dry). Our own drawings. Swap any of them later.
-- `src/domain/runner/arrange.ts`: hint and clean-up helpers for sort and order (tested).
-- `src/domain/check/core.ts`: the answer checker without Zod, so the browser does not download Zod.
-- `src/app/samples/[slug]/page.tsx`: one route for every drill: /samples/plants, /samples/water, /samples/market, /samples/cleaning-my-body.
-- `docs/decisions.md`: your decisions so far.
+- `supabase/migrations/20261201090000_init.sql`: teachers, classes, learners, curriculum, drills, the private answer-key table, row level security on every table, and one public view of published drills (no answers).
+- `supabase/seed.sql` (generated): the 11 Grade 1 sub-strands and the four sample drills, with the answer key kept apart in the private schema.
+- `supabase/tests/security_check.sql`: run it in the SQL Editor. It stops with an error if anything is unsafe.
+- `src/app/d/[slug]/page.tsx`: the shared link, `/d/plants`, `/d/plants?c=CLASSCODE`. Unlisted, kept out of search engines.
+- `src/components/play/DrillEntry.tsx`: "Who is playing?" name picker, then the drill.
+- `src/server/`: `env.ts`, `published-drill.ts`, `roster.ts` (server-side reads; keys go on the `apikey` header only).
+- `src/domain/drill/answer-key.ts`, `scripts/build-seed.ts`, `tests/db.test.ts` (15 new tests, 62 in total).
+- `docs/supabase-setup.md`.
 
 ## Changed
-- `src/domain/check/check.ts`: now only holds the Zod answer schema and re-exports the checker.
-- `src/domain/runner/machine.ts`: new `submit` action for sort and order; `wrongItems` in the state.
-- `src/components/runner/ExerciseRunner.tsx`, `WatchPlayer.tsx`, `StepStage.tsx`: use StepView; Watch now plays every kind of step; choices show pictures.
-- `src/app/page.tsx`: all four pilot cards now open their drill.
-- `tests/machine.test.ts`: 7 new tests (47 in total).
+- `package.json`: adds the `db:seed` script. `.env.example`: adds the Supabase variables.
 
-## How the modes work on sort and order steps
-- **Watch:** shows the finished answer after a pause, with Pause, Back and Slow.
-- **Hint:** about half of the items are already in the right place and cannot be moved.
-- **Guided:** all items to place. After two wrong checks the right answer is shown and the child taps Check.
-- **On my own:** no help.
+## How privacy works here
+- `anon` has no access to any table. The only public door is the `published_drills` view: published rows, public columns, no answers.
+- Children's first names are read only on the server with the secret key, by class code. They never go through the public view. A class code is 10 hex characters (40 bits) from a secure random source.
+- The browser stores only the learner's id for the session, never the name.
 
-## Optional clean-up
-`src/app/samples/plants/page.tsx` is now redundant because `[slug]` serves Plants too. Delete it if you like. Nothing breaks if you keep it.
+## Known limits
+- **Answers are still in the browser** while you play (the page uses the code library after the database confirms the drill is published). Zip 7 moves checking to the server and plays the public drill.
+- **No teacher screens yet.** Sign-in, class lists and publishing are Zip 6. Until then you create test classes in the SQL Editor (step 9 of the setup guide).
+- **Not rate limited yet:** the class lookup needs a rate limit (Zip 7).
+- **The sandbox here has no Postgres,** so I could not run the SQL. I checked it statically (15 tests) and wrote `security_check.sql` for you to run. Please run it and tell me the result.
+- **Child data:** class lists hold children's names. The lawyer check under Kenya's Data Protection Act must happen before any pilot.
 
 ## Your steps
-1. Unzip at the repo root and overwrite.
-2. `npm run check`
-3. `npm run dev`, then try all four drills at 375 px in each mode, light and dark.
-4. Commit and push.
-
-## Not done yet
-- Dragging items (tap only for now; dragging belongs in the UI and UX pass).
-- Server-side checking (Zip 7). Answers are still in the browser here.
-- Recorded audio (the app is silent until the files are in `public/audio/g1/<drill>/`). `docs/audio-script.md` lists all 48 clips.
+1. Unzip at the repo root and overwrite. Run `npm run check`.
+2. Follow `docs/supabase-setup.md` for your dev project.
+3. Commit and push. Open `/d/plants` on the preview.
